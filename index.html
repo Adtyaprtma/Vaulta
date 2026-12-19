@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Vaulta — Dashboard pencatatan keuangan harian. Catat pemasukan & pengeluaran dengan mudah." />
   <meta name="theme-color" content="#0E0E10" />
   <title>Vaulta — Dashboard Keuangan</title>
@@ -31,14 +31,19 @@
 
   <!-- Login -->
   <div class="login" id="loginScreen" hidden>
-    <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-hero-mobile" aria-hidden="true">
+      <span class="login-hero-sub">Login to vaulta</span>
       <img src="assets/images/splash-icon.png" alt="Vaulta" class="logo-img" />
-      <h1>Masuk ke Vaulta</h1>
-      <p class="muted">Data keuangan Anda hanya bisa dibuka setelah login.</p>
+    </div>
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <img src="assets/images/splash-icon.png" alt="Vaulta" class="logo-img login-card-logo" />
+      <h1 class="login-title-desktop">Masuk ke Vaulta</h1>
+      <h1 class="login-title-mobile">Welcome Back</h1>
+      <p class="muted login-sub-desktop">Data keuangan Anda hanya bisa dibuka setelah login.</p>
       <label class="label" for="loginUser">Username</label>
-      <input type="text" id="loginUser" autocomplete="username" required />
+      <input type="text" id="loginUser" placeholder="example12345" autocomplete="username" required />
       <label class="label" for="loginPass">Password</label>
-      <input type="password" id="loginPass" autocomplete="current-password" required />
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required />
       <p class="login-error" id="loginError" role="alert" hidden></p>
       <button type="submit" class="btn-primary" id="loginBtn">Masuk</button>
     </form>

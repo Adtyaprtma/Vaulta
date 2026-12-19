@@ -20,9 +20,21 @@
 
 
 <!-- Bottom nav (mobile) -->
-<nav class="bottom-nav" aria-label="Navigasi" data-indicator>
-  <span class="nav-indicator" aria-hidden="true"></span>
-  <button class="nav-item active" data-page="dashboard"><img class="ic nav-icon" src="assets/images/icons/icon_description.svg" alt="" width="18" height="18">Ringkasan</button>
-  <button class="nav-item js-new" type="button"><img class="ic nav-icon" src="assets/images/icons/icon_input.svg" alt="" width="18" height="18">Entri</button>
-  <button class="nav-item" data-page="history"><img class="ic nav-icon" src="assets/images/icons/icon_transaction.svg" alt="" width="18" height="18">Transaksi</button>
+<nav class="bottom-nav" aria-label="Navigasi">
+  <button class="nav-item active" data-page="dashboard" type="button">
+    <svg class="m-nav-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2 3 10.7V21a1 1 0 0 0 1 1h5.5v-6.5h5V22H20a1 1 0 0 0 1-1V10.7L12 3.2Z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" data-page="statistics" type="button">
+    <svg class="m-nav-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="13" width="3.5" height="7" rx="1.2"/><rect x="10.25" y="5" width="3.5" height="15" rx="1.2"/><rect x="16.5" y="9" width="3.5" height="11" rx="1.2"/></svg>
+    <span>Statistics</span>
+  </button>
+  <button class="nav-item" data-page="history" type="button">
+    <svg class="m-nav-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm1 8a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H8Z"/></svg>
+    <span>Transaction</span>
+  </button>
+  <button class="nav-item" data-page="profile" type="button">
+    <svg class="m-nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0Z"/></svg>
+    <span>Profile</span>
+  </button>
 </nav>

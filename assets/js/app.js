@@ -33,6 +33,10 @@
   let entries = [];
   let filter = 'all';
   let today = '';
+  let lastTotalSaldo = null;
+  let balanceHidden = localStorage.getItem('vaulta_hide_balance') === '1';
+  let mCategoryChart = null;
+  let mCompareChart = null;
 
   /* ── Init ── */
   function init() {
@@ -45,7 +49,12 @@
     $$('.js-new').forEach((b) => b.addEventListener('click', newEntry));
     $$('.js-history').forEach((b) => b.addEventListener('click', () => navigateTo('history')));
     $('#btnCloseEntry').addEventListener('click', entryModal.close);
-    $('#btnProfile').addEventListener('click', (e) => { $('#profileName').value = localStorage.getItem('vaulta_user') || ''; profileModal.open(e.currentTarget); });
+    $('#mBackEntry')?.addEventListener('click', entryModal.close);
+    $('#mHomeAvatarBtn')?.addEventListener('click', () => navigateTo('profile'));
+    const openProfileModal = (e) => { $('#profileName').value = localStorage.getItem('vaulta_user') || ''; profileModal.open(e.currentTarget); };
+    $('#btnProfile').addEventListener('click', openProfileModal);
+    $('#mEditProfileBtn')?.addEventListener('click', openProfileModal);
+    $('#mSettingEditProfile')?.addEventListener('click', openProfileModal);
     $('#btnCloseProfile').addEventListener('click', profileModal.close);
     $('#profileForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -56,20 +65,37 @@
       profileModal.close();
       showToast('success', 'Tersimpan!', 'Nama tampilan diperbarui.');
     });
-    $$('.filter button').forEach((b) => b.addEventListener('click', () => {
-      filter = b.dataset.filter;
-      $$('.filter button').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
+    const setFilter = (val) => {
+      filter = val;
+      $$('.filter button, .m-filter-pills button').forEach((x) => x.classList.toggle('active', x.dataset.filter === filter));
       renderHistory();
-    }));
+    };
+    $$('.filter button, .m-filter-pills button').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
     $$('input[name="jenis"]').forEach((r) => r.addEventListener('change', () => {
       currentJenis = r.value;
       renderPills();
     }));
+    const syncSearch = (val) => {
+      if (searchInput.value !== val) searchInput.value = val;
+      if ($('#mSearchInput') && $('#mSearchInput').value !== val) $('#mSearchInput').value = val;
+    };
     searchInput.addEventListener('input', () => {
+      syncSearch(searchInput.value);
       // daftar di dashboard hanya 5 baris → pindah ke halaman riwayat agar hasil pencarian terlihat
       if (searchInput.value.trim() && $('#page-dashboard').classList.contains('active')) navigateTo('history');
       renderHistory();
     });
+    $('#mSearchInput')?.addEventListener('input', (e) => {
+      syncSearch(e.target.value);
+      renderHistory();
+    });
+    $('#btnToggleBalance')?.addEventListener('click', () => {
+      balanceHidden = !balanceHidden;
+      localStorage.setItem('vaulta_hide_balance', balanceHidden ? '1' : '0');
+      updateMobileBalance();
+    });
+    $('#mStatsPeriod')?.addEventListener('change', renderMobileStats);
+    initMobileSettings();
     $('#btnExport').addEventListener('click', exportCsv);
     form.addEventListener('submit', (e) => { e.preventDefault(); submitForm(); });
     bindAmountInput(inputJumlah);
@@ -105,8 +131,11 @@
     const photo = localStorage.getItem('vaulta_photo') || '';
     $('#userName').textContent = name;
     $('#pageTitle').textContent = `Halo, ${name}! 👋`;
+    if ($('#mProfileName')) $('#mProfileName').textContent = name;
     applyAvatar($('#userAvatar'), name, photo);
     applyAvatar($('#profileAvatarPreview'), name, photo);
+    if ($('#mHomeAvatar')) applyAvatar($('#mHomeAvatar'), name, photo);
+    if ($('#mProfileAvatar')) applyAvatar($('#mProfileAvatar'), name, photo);
     $('#btnRemovePhoto').hidden = !photo;
   }
 
@@ -117,7 +146,9 @@
     localStorage.removeItem('vaulta_photo'); // perangkat bisa dipakai bergantian, jangan sisakan foto akun sebelumnya
     sessionStorage.removeItem('vaulta_session'); // jangan sisakan data akun sebelumnya
     entries = [];
+    lastTotalSaldo = null;
     searchInput.value = '';
+    if ($('#mSearchInput')) $('#mSearchInput').value = '';
     updateSummary();
     renderHistory();
     showLogin();
@@ -149,6 +180,7 @@
 
   function bindAuth() {
     $('#btnLogout').addEventListener('click', () => { profileModal.close(); logout(); });
+    $('#mLogoutBtn')?.addEventListener('click', logout);
     $('#btnChangePhoto').addEventListener('click', () => $('#photoInput').click());
     $('#btnUploadPhoto').addEventListener('click', () => $('#photoInput').click());
     $('#btnRemovePhoto').addEventListener('click', () => {
@@ -202,6 +234,7 @@
   function navigateTo(page) {
     $$('.nav-item[data-page]').forEach((i) => i.classList.toggle('active', i.dataset.page === page));
     $$('.page-section').forEach((s) => s.classList.toggle('active', s.id === `page-${page}`));
+    if (page === 'statistics') renderMobileStats();
     window.scrollTo(0, 0);
   }
 
@@ -331,7 +364,10 @@
 
       // Sisa saldo seluruh data di Sheets (bukan hanya sesi ini)
       const saldo = Number(data.summary && data.summary.saldo);
-      if (Number.isFinite(saldo)) $('#totalSaldo').textContent = (saldo < 0 ? '- ' : '') + formatRupiah(Math.abs(Math.round(saldo)));
+      if (Number.isFinite(saldo)) {
+        lastTotalSaldo = Math.round(saldo);
+        $('#totalSaldo').textContent = (saldo < 0 ? '- ' : '') + formatRupiah(Math.abs(lastTotalSaldo));
+      }
       note.hidden = true;
 
       // Riwayat dari Sheets → tabel & pencarian mencakup semua data, bukan hanya sesi tab ini
@@ -339,6 +375,8 @@
         entries = data.rows;
         updateSummary();
         renderHistory();
+      } else {
+        updateMobileBalance();
       }
 
       if (typeof Chart === 'undefined') { showNote('Library grafik gagal dimuat. Periksa koneksi internet.'); return; } // saldo & riwayat tetap tampil
@@ -432,11 +470,146 @@
     $('#flowBar').style.width = `${pct}%`;
     $('#totalIn').textContent = formatRupiah(totalIn);
     $('#totalOut').textContent = formatRupiah(totalOut);
+    if ($('#mTotalIn')) $('#mTotalIn').textContent = formatRupiah(totalIn);
+    if ($('#mTotalOut')) $('#mTotalOut').textContent = formatRupiah(totalOut);
+    updateMobileBalance(totalIn - totalOut);
+    if ($('#page-statistics')?.classList.contains('active')) renderMobileStats();
 
     $('#sessionCount').textContent = entries.length;
     const badge = $('#navBadge');
     badge.hidden = entries.length === 0;
     badge.textContent = entries.length;
+  }
+
+  function updateMobileBalance(fallbackSaldo) {
+    const el = $('#mTotalBalance');
+    if (!el) return;
+    const val = lastTotalSaldo !== null ? lastTotalSaldo : (typeof fallbackSaldo === 'number' ? fallbackSaldo : 0);
+    el.textContent = balanceHidden ? 'Rp •••••••' : (val < 0 ? '- ' : '') + formatRupiah(Math.abs(val));
+    const btn = $('#btnToggleBalance');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(balanceHidden));
+      btn.setAttribute('aria-label', balanceHidden ? 'Tampilkan saldo' : 'Sembunyikan saldo');
+      const openIc = btn.querySelector('.m-eye-open');
+      const closedIc = btn.querySelector('.m-eye-closed');
+      if (openIc && closedIc) {
+        openIc.hidden = balanceHidden;
+        closedIc.hidden = !balanceHidden;
+      }
+    }
+  }
+
+  function initMobileSettings() {
+    const toggle = $('#mDarkModeToggle');
+    const applyDark = (on) => {
+      document.documentElement.classList.toggle('dark-mode', on);
+      if (toggle) toggle.checked = on;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', on ? '#111613' : '#2A5641');
+    };
+    applyDark(localStorage.getItem('vaulta_dark') === '1');
+    toggle?.addEventListener('change', (e) => {
+      const on = e.target.checked;
+      localStorage.setItem('vaulta_dark', on ? '1' : '0');
+      applyDark(on);
+      if ($('#page-statistics')?.classList.contains('active')) renderMobileStats();
+    });
+    $('#mSettingCurrency')?.addEventListener('click', () => showToast('success', 'Mata Uang', 'Saat ini menggunakan IDR (Rp - Indonesian Rupiah).'));
+    $('#mSettingNotif')?.addEventListener('click', () => showToast('success', 'Notifikasi', 'Pengingat transaksi aktif di perangkat ini.'));
+    $('#mSettingAbout')?.addEventListener('click', () => showToast('success', 'Vaulta', 'Personal Finance Tracker · Terhubung ke Google Sheets.'));
+  }
+
+  function renderMobileStats() {
+    const period = $('#mStatsPeriod')?.value || 'all';
+    const monthPrefix = today ? today.slice(0, 7) : '';
+    const filtered = entries.filter((e) => {
+      if (period === 'today') return e.tanggal === today;
+      if (period === 'month') return e.tanggal && e.tanggal.startsWith(monthPrefix);
+      return true;
+    });
+
+    const expenses = filtered.filter((e) => e.jenis === 'Pengeluaran');
+    const totalExp = expenses.reduce((s, e) => s + e.jumlah, 0);
+    if ($('#mStatsExpense')) $('#mStatsExpense').textContent = formatRupiah(totalExp);
+    if ($('#mStatsSub')) $('#mStatsSub').textContent = `${expenses.length} transaksi keluar`;
+
+    renderInto($('#mStatsHistoryList'), null, filtered, 4);
+
+    if (typeof Chart === 'undefined') return;
+
+    // Donut chart per kategori pengeluaran
+    const catMap = {};
+    expenses.forEach((e) => {
+      const key = e.kategori || 'Lainnya';
+      catMap[key] = (catMap[key] || 0) + e.jumlah;
+    });
+    const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+    const top = sorted.slice(0, 3);
+    const otherSum = sorted.slice(3).reduce((s, x) => s + x[1], 0);
+    if (otherSum > 0) top.push(['Other', otherSum]);
+
+    const palette = ['#141A17', '#2A5641', '#4A8268', '#6F7D75'];
+    const labels = top.length ? top.map((x) => x[0]) : ['Belum ada data'];
+    const values = top.length ? top.map((x) => x[1]) : [1];
+    const colors = top.length ? top.map((_, i) => palette[i % palette.length]) : ['#D5DDD8'];
+
+    const legendEl = $('#mCategoryLegend');
+    if (legendEl) {
+      legendEl.innerHTML = top.length
+        ? top.map(([name, val], i) => {
+            const pct = totalExp ? Math.round((val / totalExp) * 100) : 0;
+            return `<li><i class="m-dot" style="background:${colors[i]}"></i><span>${escapeHtml(name)}</span><span class="m-pct">${pct}%</span></li>`;
+          }).join('')
+        : '<li class="muted">Belum ada pengeluaran</li>';
+    }
+
+    const donutCanvas = $('#mCategoryChart');
+    if (donutCanvas) {
+      if (mCategoryChart) mCategoryChart.destroy();
+      mCategoryChart = new Chart(donutCanvas.getContext('2d'), {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: getComputedStyle(document.documentElement).getPropertyValue('--m-bg').trim() || '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } },
+      });
+    }
+
+    // Grouped bar chart: Pemasukan vs Pengeluaran (by date)
+    const dateMap = {};
+    filtered.forEach((e) => {
+      const k = e.tanggal || 'N/A';
+      if (!dateMap[k]) dateMap[k] = { in: 0, out: 0 };
+      if (e.jenis === 'Pemasukan') dateMap[k].in += e.jumlah;
+      else dateMap[k].out += e.jumlah;
+    });
+    const dates = Object.keys(dateMap).sort().slice(-6);
+    const barLabels = dates.length ? dates.map((d) => d.slice(5)) : ['—'];
+    const inData = dates.length ? dates.map((d) => dateMap[d].in) : [0];
+    const outData = dates.length ? dates.map((d) => dateMap[d].out) : [0];
+    const isDark = document.documentElement.classList.contains('dark-mode');
+
+    const barCanvas = $('#mCompareChart');
+    if (barCanvas) {
+      if (mCompareChart) mCompareChart.destroy();
+      mCompareChart = new Chart(barCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: barLabels,
+          datasets: [
+            { label: 'Pemasukan', data: inData, backgroundColor: '#2A5641', borderRadius: 4, barPercentage: 0.7 },
+            { label: 'Pengeluaran', data: outData, backgroundColor: isDark ? '#E5EAE7' : '#141A17', borderRadius: 4, barPercentage: 0.7 },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: isDark ? '#9BA8A0' : '#757575', font: { size: 10 } } },
+            y: { beginAtZero: true, grid: { color: isDark ? '#28332C' : '#DCE4DF' }, border: { display: false }, ticks: { display: false } },
+          },
+        },
+      });
+    }
   }
 
   function animateValue(el, target) {
@@ -469,7 +642,8 @@
   }
 
   function renderInto(listEl, countEl, list, limit) {
-    countEl.textContent = `${list.length} entri`;
+    if (!listEl) return;
+    if (countEl) countEl.textContent = `${list.length} entri`;
     if (list.length === 0) {
       const searching = searchInput.value.trim() || filter !== 'all';
       listEl.innerHTML = `<li class="empty"><span class="empty-ic">▤</span>
