@@ -407,7 +407,7 @@
               label: 'Pemasukan',
               data: c.pemasukan,
               borderColor: chart1,
-              backgroundColor: 'rgba(38, 38, 38, 0.08)',
+              backgroundColor: document.documentElement.classList.contains('dark-mode') ? 'rgba(92, 176, 135, 0.16)' : 'rgba(42, 86, 65, 0.12)',
               fill: true,
               tension: 0.4, // kurva halus
               pointRadius: 4,
@@ -418,7 +418,7 @@
               data: c.pengeluaran,
               borderColor: chart2,
               borderDash: [6, 4], // garis putus-putus: tidak bergantung pada warna saja
-              backgroundColor: 'rgba(142, 142, 142, 0.08)',
+              backgroundColor: document.documentElement.classList.contains('dark-mode') ? 'rgba(220, 229, 223, 0.10)' : 'rgba(20, 26, 23, 0.06)',
               fill: true,
               tension: 0.4,
               pointRadius: 4,
@@ -506,6 +506,19 @@
       if (toggle) toggle.checked = on;
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', on ? '#111613' : '#2A5641');
+      if (financeChart) {
+        const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+        const chart1 = css('--chart-1');
+        const chart2 = css('--chart-2');
+        financeChart.data.datasets[0].borderColor = chart1;
+        financeChart.data.datasets[0].pointBackgroundColor = chart1;
+        financeChart.data.datasets[0].backgroundColor = on ? 'rgba(92, 176, 135, 0.16)' : 'rgba(42, 86, 65, 0.12)';
+        financeChart.data.datasets[1].borderColor = chart2;
+        financeChart.data.datasets[1].pointBackgroundColor = chart2;
+        financeChart.data.datasets[1].backgroundColor = on ? 'rgba(220, 229, 223, 0.10)' : 'rgba(20, 26, 23, 0.06)';
+        financeChart.options.scales.y.grid.color = css('--line');
+        financeChart.update();
+      }
     };
     applyDark(localStorage.getItem('vaulta_dark') === '1');
     toggle?.addEventListener('change', (e) => {

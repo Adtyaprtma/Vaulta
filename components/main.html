@@ -165,65 +165,74 @@
     </div>
   </section>
 
-  <!-- ═══ PAGE: Statistics (Mobile) ═══ -->
-  <section class="page-section m-only-page" id="page-statistics">
-    <div class="m-page-header">
+  <!-- ═══ PAGE: Statistics ═══ -->
+  <section class="page-section" id="page-statistics">
+    <div class="m-page-header d-page-header">
       <h1>Statistics</h1>
+      <p class="muted d-only-sub">Ringkasan pengeluaran, kategori, dan perbandingan arus kas Anda.</p>
     </div>
 
-    <div class="m-period-select-wrap">
-      <svg class="m-period-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm1 8a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H8Z"/></svg>
-      <select id="mStatsPeriod" class="m-period-select" aria-label="Pilih periode statistik">
-        <option value="all">Semua Periode</option>
-        <option value="month">Bulan Ini</option>
-        <option value="today">Hari Ini</option>
-      </select>
-      <svg class="m-period-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </div>
-
-    <div class="m-expense-hero">
-      <div class="m-expense-hero-info">
-        <span class="m-expense-hero-label">Total Expense</span>
-        <b class="m-expense-hero-val" id="mStatsExpense">Rp 0</b>
-        <span class="m-expense-hero-sub" id="mStatsSub">0 transaksi keluar</span>
+    <div class="stats-top-grid">
+      <div class="m-period-select-wrap">
+        <svg class="m-period-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1Zm1 8a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8Zm0 4a1 1 0 1 0 0 2h5a1 1 0 1 0 0-2H8Z"/></svg>
+        <select id="mStatsPeriod" class="m-period-select" aria-label="Pilih periode statistik">
+          <option value="all">Semua Periode</option>
+          <option value="month">Bulan Ini</option>
+          <option value="today">Hari Ini</option>
+        </select>
+        <svg class="m-period-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </div>
-      <div class="m-expense-hero-badge" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="3.5" height="7" rx="1.2"/><rect x="10.25" y="5" width="3.5" height="15" rx="1.2"/><rect x="16.5" y="9" width="3.5" height="11" rx="1.2"/></svg>
-      </div>
-    </div>
 
-    <div class="m-stats-section">
-      <h2 class="m-section-title">Pengeluaran</h2>
-      <div class="m-donut-row">
-        <div class="m-donut-wrap">
-          <canvas id="mCategoryChart" role="img" aria-label="Grafik kategori pengeluaran"></canvas>
+      <div class="m-expense-hero">
+        <div class="m-expense-hero-info">
+          <span class="m-expense-hero-label">Total Expense</span>
+          <b class="m-expense-hero-val" id="mStatsExpense">Rp 0</b>
+          <span class="m-expense-hero-sub" id="mStatsSub">0 transaksi keluar</span>
         </div>
-        <ul class="m-donut-legend" id="mCategoryLegend"></ul>
+        <div class="m-expense-hero-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="3.5" height="7" rx="1.2"/><rect x="10.25" y="5" width="3.5" height="15" rx="1.2"/><rect x="16.5" y="9" width="3.5" height="11" rx="1.2"/></svg>
+        </div>
       </div>
     </div>
 
-    <div class="m-stats-section">
-      <h2 class="m-section-title">Pemasukan vs Pengeluaran</h2>
-      <div class="m-bar-card">
-        <div class="m-bar-wrap">
-          <canvas id="mCompareChart" role="img" aria-label="Grafik perbandingan pemasukan dan pengeluaran"></canvas>
+    <div class="stats-charts-grid">
+      <div class="m-stats-section stats-card-surface">
+        <h2 class="m-section-title">Pengeluaran per Kategori</h2>
+        <div class="m-donut-row">
+          <div class="m-donut-wrap">
+            <canvas id="mCategoryChart" role="img" aria-label="Grafik kategori pengeluaran"></canvas>
+          </div>
+          <ul class="m-donut-legend" id="mCategoryLegend"></ul>
         </div>
-        <div class="m-bar-legend">
-          <span><i class="m-dot m-dot-in"></i> Pemasukan</span>
-          <span><i class="m-dot m-dot-out"></i> Pengeluaran</span>
+      </div>
+
+      <div class="m-stats-section stats-card-surface">
+        <h2 class="m-section-title">Pemasukan vs Pengeluaran</h2>
+        <div class="m-bar-card">
+          <div class="m-bar-wrap">
+            <canvas id="mCompareChart" role="img" aria-label="Grafik perbandingan pemasukan dan pengeluaran"></canvas>
+          </div>
+          <div class="m-bar-legend">
+            <span><i class="m-dot m-dot-in"></i> Pemasukan</span>
+            <span><i class="m-dot m-dot-out"></i> Pengeluaran</span>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="panel m-history-card">
+      <div class="panel-head d-only-head">
+        <h2>Riwayat Periode Terpilih</h2>
+      </div>
       <ul class="history" id="mStatsHistoryList"></ul>
     </div>
   </section>
 
-  <!-- ═══ PAGE: Profile & Settings (Mobile) ═══ -->
-  <section class="page-section m-only-page" id="page-profile">
-    <div class="m-page-header">
+  <!-- ═══ PAGE: Profile & Settings ═══ -->
+  <section class="page-section" id="page-profile">
+    <div class="m-page-header d-page-header">
       <h1>Profil &amp; Settings</h1>
+      <p class="muted d-only-sub">Kelola profil, tampilan, dan preferensi aplikasi Vaulta Anda.</p>
     </div>
 
     <div class="m-profile-header">

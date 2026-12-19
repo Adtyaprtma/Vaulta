@@ -1,23 +1,24 @@
-/* BASE — token (Minimalist Monochromatic), reset, brand, splash, tombol, ikon */
+/* BASE — token (Forest Green & Clean Surface), reset, brand, splash, tombol, ikon */
 :root {
-  --bg: #F3F2EF;        /* latar kanvas utama */
+  --bg: #F4F7F5;        /* latar kanvas utama */
   --surface: #FFFFFF;   /* kartu terang, topbar, drawer */
-  --dark: #1E1E1E;       /* sidebar & kartu unggulan (featured) */
-  --fill: #F4F4F4;      /* isian search/pill/badge netral */
+  --dark: #2A5641;      /* sidebar & kartu unggulan (featured) */
+  --dark-hover: #1F4432;
+  --fill: #EEF2EF;      /* isian search/pill/badge netral */
 
-  --ink: #1A1A1A;             /* teks utama di atas permukaan terang */
-  --muted: #7A7A7A;           /* teks redup di atas permukaan terang */
+  --ink: #161E1A;             /* teks utama di atas permukaan terang */
+  --muted: #66756D;           /* teks redup di atas permukaan terang */
   --on-dark: #FFFFFF;         /* teks/ikon utama di atas permukaan gelap */
-  --on-dark-muted: #A3A3A3;   /* teks/ikon redup di atas permukaan gelap */
-  --line: #E5E5E5;            /* border & pemisah */
-  --line-dark: rgba(255, 255, 255, 0.12);
+  --on-dark-muted: rgba(255, 255, 255, 0.76); /* teks/ikon redup di atas permukaan gelap */
+  --line: #E2E8E4;            /* border & pemisah */
+  --line-dark: rgba(255, 255, 255, 0.16);
 
-  --chart-1: #262626; /* seri utama grafik (gelap pekat) */
-  --chart-2: #8E8E8E; /* seri kedua grafik (abu-abu) */
+  --chart-1: #2A5641; /* seri utama grafik (forest green) */
+  --chart-2: #141A17; /* seri kedua grafik (charcoal) */
 
   --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
   --r: 20px;
-  --r-sm: 10px;
+  --r-sm: 12px;
 
   /* Easing ala Apple: masuk cepat, berhenti lembut. Tanpa overshoot. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -26,19 +27,32 @@
   --t: 420ms;
   --t-slow: 800ms;
 
-  /* Mobile Green Theme Tokens */
+  /* Forest Green Theme Tokens (Mobile + Desktop) */
   --m-green: #2A5641;
   --m-green-dark: #1F4432;
   --m-green-soft: #84C1A3;
   --m-green-mint: #C2E5D3;
   --m-bg: #FFFFFF;
   --m-card: #F5F5F5;
-  --m-ink: #1A1A1A;
-  --m-muted: #757575;
-  --m-line: #E8E8E8;
+  --m-ink: #161E1A;
+  --m-muted: #66756D;
+  --m-line: #E2E8E4;
 }
 
 html.dark-mode {
+  --bg: #0E1310;
+  --surface: #171F1B;
+  --dark: #234937;
+  --dark-hover: #2E5E47;
+  --fill: #1F2A24;
+
+  --ink: #EEF3F0;
+  --muted: #98A79F;
+  --line: #27342D;
+
+  --chart-1: #5CB087;
+  --chart-2: #DCE5DF;
+
   --m-bg: #111613;
   --m-card: #1A221D;
   --m-ink: #F2F5F3;
@@ -84,9 +98,9 @@ small { font-size: 0.78rem; display: block; }
 /* ── Buttons ── */
 .btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px 20px; background: var(--dark); color: var(--on-dark); border-radius: 9999px; font-weight: 600;
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease); }
-.btn-primary:hover { background: #333336; }
-.btn-ghost { display: inline-flex; gap: 6px; align-items: center; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9999px; font-size: 0.85rem; color: var(--ink);
-  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
+.btn-primary:hover { background: var(--dark-hover); }
+.btn-ghost { display: inline-flex; gap: 6px; align-items: center; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9999px; font-size: 0.85rem; color: var(--ink); background: var(--surface);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), scale var(--t-fast) var(--ease); }
 .btn-ghost:hover { background: var(--dark); border-color: var(--dark); color: var(--on-dark); }
 .btn-primary:active, .btn-ghost:active, .pill:active { scale: 0.97; transition-duration: 100ms; }
 .btn-primary:disabled { opacity: 0.6; cursor: wait; }
